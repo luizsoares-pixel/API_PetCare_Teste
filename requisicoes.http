@@ -1,0 +1,194 @@
+@baseUrl = http://localhost:8000
+@token = f3a660aeefd15419a13941d19438d4f593d5804a0483cebcbb7863ce10395a0b
+
+### ============================================================================
+### 1. AUTENTICAÇÃO E SEGURANÇA
+### ============================================================================
+
+### 1.1 Login (Admin / Professor) -> 200 OK
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email_usuario": "professor@petcare.com",
+  "senha": "123456"
+}
+
+### 1.2 Teste de erro: Login com senha errada -> 401 Unauthorized
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email_usuario": "professor@petcare.com",
+  "senha": "senha_errada"
+}
+
+### 1.3 Teste de erro: Requisição sem token -> 401 Unauthorized
+GET {{baseUrl}}/pets
+
+### 1.4 Teste de erro: Requisição com token inválido -> 401 Unauthorized
+GET {{baseUrl}}/pets
+Authorization: Bearer token_falso_invalido_123
+
+
+### ============================================================================
+### 2. CRUD DE TUTORES (6 ROTAS)
+### ============================================================================
+
+### 2.1 Listar todos os tutores -> 200 OK
+GET {{baseUrl}}/tutores
+Authorization: Bearer {{token}}
+
+### 2.2 Buscar tutor por ID -> 200 OK
+GET {{baseUrl}}/tutores/2
+Authorization: Bearer {{token}}
+
+### 2.3 Teste de erro: Tutor inexistente -> 404 Not Found
+GET {{baseUrl}}/tutores/999
+Authorization: Bearer {{token}}
+
+### 2.4 Listar todos os pets de um tutor específico -> 200 OK
+GET {{baseUrl}}/tutores/2/pets
+Authorization: Bearer {{token}}
+
+### 2.5 Cadastrar novo tutor -> 201 Created
+POST {{baseUrl}}/tutores
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome_usuario": "Carlos Almeida",
+  "email_usuario": "carlos@email.com",
+  "telefone": "61988887777",
+  "senha": "123456"
+}
+
+### 2.6 Teste de erro: Validação ao criar tutor (nome curto, e-mail inválido, senha curta) -> 422
+POST {{baseUrl}}/tutores
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome_usuario": "A",
+  "email_usuario": "email_sem_arroba",
+  "senha": "12"
+}
+
+### 2.7 Teste de erro: E-mail duplicado -> 409 Conflict
+POST {{baseUrl}}/tutores
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome_usuario": "João Duplicado",
+  "email_usuario": "joao@email.com",
+  "senha": "123456"
+}
+
+### 2.8 Atualizar dados do tutor -> 200 OK
+PUT {{baseUrl}}/tutores/2
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome_usuario": "João Silva Atualizado",
+  "email_usuario": "joao@email.com",
+  "telefone": "61911112222"
+}
+
+### 2.9 Teste de erro: Deletar tutor que possui pets vinculados -> 409 Conflict
+DELETE {{baseUrl}}/tutores/2
+Authorization: Bearer {{token}}
+
+### 2.10 Deletar tutor sem pets vinculados (use o ID criado no item 2.5, ex: 7) -> 200 OK
+DELETE {{baseUrl}}/tutores/7
+Authorization: Bearer {{token}}
+
+
+### ============================================================================
+### 3. CRUD DE PETS (5 ROTAS + FILTRO)
+### ============================================================================
+
+### 3.1 Listar todos os pets (com JOIN trazendo nome do tutor) -> 200 OK
+GET {{baseUrl}}/pets
+Authorization: Bearer {{token}}
+
+### 3.2 Listar pets filtrando por espécie -> 200 OK
+GET {{baseUrl}}/pets?especie=gato
+Authorization: Bearer {{token}}
+
+### 3.3 Buscar pet por ID -> 200 OK
+GET {{baseUrl}}/pets/1
+Authorization: Bearer {{token}}
+
+### 3.4 Teste de erro: Pet inexistente -> 404 Not Found
+GET {{baseUrl}}/pets/999
+Authorization: Bearer {{token}}
+
+### 3.5 Cadastrar novo pet -> 201 Created
+POST {{baseUrl}}/pets
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome_pet": "Bolinha",
+  "especie": "cachorro",
+  "raca": "Beagle",
+  "data_nascimento": "2022-08-15",
+  "peso_kg": 11.4,
+  "usuario_id": 2
+}
+
+### 3.6 Teste de erro: Validação ao criar pet (espécie inválida, peso negativo, data futura) -> 422
+POST {{baseUrl}}/pets
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome_pet": "",
+  "especie": "dinossauro",
+  "data_nascimento": "2099-01-01",
+  "peso_kg": -5,
+  "usuario_id": 2
+}
+
+### 3.7 Teste de erro: Pet duplicado para o mesmo tutor -> 409 Conflict
+POST {{baseUrl}}/pets
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome_pet": "Rex",
+  "especie": "cachorro",
+  "raca": "Labrador",
+  "data_nascimento": "2020-05-10",
+  "peso_kg": 25.5,
+  "usuario_id": 2
+}
+
+### 3.8 Atualizar dados do pet -> 200 OK
+PUT {{baseUrl}}/pets/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nome_pet": "Rex Senior",
+  "especie": "cachorro",
+  "raca": "Labrador",
+  "data_nascimento": "2020-05-10",
+  "peso_kg": 26.8,
+  "usuario_id": 2
+}
+
+### 3.9 Remover pet -> 200 OK
+DELETE {{baseUrl}}/pets/10
+Authorization: Bearer {{token}}
+
+
+### ============================================================================
+### 4. LOGOUT
+### ============================================================================
+
+### 4.1 Encerrar sessão (invalida o token atual) -> 200 OK
+POST {{baseUrl}}/logout
+Authorization: Bearer {{token}}
