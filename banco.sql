@@ -1,3 +1,5 @@
+//Arquivo SQL usado para preparar a estrutura do banco de dados e, conforme definido no script, seus dados iniciais.
+
 DROP DATABASE IF EXISTS petcare;
 CREATE DATABASE petcare;
 USE petcare;

@@ -1,3 +1,6 @@
+
+//Concentra as operações relacionadas à autenticação de usuários.
+
 <?php
 class AuthController {
     public static function login(PDO $pdo): void {

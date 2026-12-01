@@ -1,3 +1,5 @@
+//Implementa as operações e regras relacionadas aos tutores.
+
 <?php
 class TutorController {
     // 1. GET /tutores - Lista todos os tutores (id_perfil = 2)

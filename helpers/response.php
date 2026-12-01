@@ -1,3 +1,5 @@
+//Centraliza funções auxiliares para retornar respostas da API em JSON e utilizar códigos HTTP apropriados.
+
 <?php
 function jsonResponse(int $statusCode, array $data): void {
     http_response_code($statusCode);

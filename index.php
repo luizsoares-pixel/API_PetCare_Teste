@@ -1,3 +1,7 @@
+
+//É o ponto de entrada da API. Recebe as requisições HTTP, identifica o método 
+//(GET, POST, PUT ou DELETE) e a rota solicitada, e encaminha a execução para o 
+//controlador responsável.
 <?php
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/helpers/response.php';

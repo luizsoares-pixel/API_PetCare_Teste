@@ -1,3 +1,5 @@
+
+//Centraliza a configuração e criação da conexão PHP com o MySQL, utilizando PDO.
 <?php
 function getConnection(): PDO {
     $host = '127.0.0.1';

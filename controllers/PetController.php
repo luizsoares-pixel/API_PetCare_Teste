@@ -1,3 +1,5 @@
+//Implementa as operações e regras relacionadas aos animais cadastrados.
+
 <?php
 class PetController {
     // 1. GET /pets (com JOIN com tutor e filtro opcional ?especie=)

@@ -18,3 +18,9 @@ API REST desenvolvida em PHP puro com PDO e MySQL para gerenciamento de pets e t
    No terminal, dentro da pasta do projeto, execute:
    ```bash
    php gerar_hashes.php
+
+4. **Login para testes**
+
+   "email_usuario": "professor@petcare.com",
+
+   "senha": "123456"

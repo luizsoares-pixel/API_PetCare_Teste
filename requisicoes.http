@@ -1,5 +1,5 @@
 @baseUrl = http://localhost/petcare-api/index.php
-@token = de5fda3b950019431b5ee99a1a58ed8e93a17a6c6628d3e33512ea0039ae7a46
+@token = 11beee1ae8236d56cd9c6ca3c8d3cc68c29e6da11500a58e98096c4d48c21e61
 ### ============================================================================
 ### 1. AUTENTICAÇÃO E SEGURANÇA
 ### ============================================================================
@@ -63,7 +63,7 @@ Authorization: Bearer {{token}}
 //e retornou a lista de tutores em formato JSON com status HTTP 200, indicando sucesso.
 
 ### 2.2 Buscar tutor por ID -> 200 OK
-GET {{baseUrl}}/tutores/2
+GET {{baseUrl}}/tutores/100
 Authorization: Bearer {{token}}
 
 //A API identifica o ID diretamente na URL. O sistema captura esse identificador, consulta

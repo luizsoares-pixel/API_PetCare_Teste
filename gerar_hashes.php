@@ -1,3 +1,5 @@
+//Script de apoio para gerar hashes de senhas que podem ser utilizados na preparação dos dados iniciais.
+
 <?php
 require_once __DIR__ . '/config/database.php';
 

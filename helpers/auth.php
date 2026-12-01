@@ -1,3 +1,5 @@
+//Reúne funções de apoio utilizadas na proteção dos endpoints.
+
 <?php
 function autenticar(PDO $pdo): array {
     $headers = getallheaders();
