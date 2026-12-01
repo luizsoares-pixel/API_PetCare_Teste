@@ -1,6 +1,5 @@
 @baseUrl = http://localhost/petcare-api/index.php
-@token = b2b27f25683819d3e32db940e1bf4c1e360c6a4054d72048f8fe70f1714a710b
-
+@token = de5fda3b950019431b5ee99a1a58ed8e93a17a6c6628d3e33512ea0039ae7a46
 ### ============================================================================
 ### 1. AUTENTICAÇÃO E SEGURANÇA
 ### ============================================================================
@@ -84,6 +83,11 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/tutores/2/pets
 Authorization: Bearer {{token}}
 
+//No teste 2.4, utilizei uma rota aninhada para buscar os pets pertencentes a um tutor 
+//específico. A API recebeu o ID do tutor pela URL, realizou a consulta filtrando os 
+//animais vinculados a esse usuário e retornou os registros em formato JSON. O resultado 
+//foi HTTP 200 OK, comprovando que a consulta e o relacionamento entre as tabelas funcionaram.
+
 ### 2.5 Cadastrar novo tutor -> 201 Created
 POST {{baseUrl}}/tutores
 Content-Type: application/json
@@ -96,6 +100,12 @@ Authorization: Bearer {{token}}
   "senha": "123456"
 }
 
+//Neste teste, utilizei o método POST para cadastrar um novo tutor. Enviei os dados no corpo 
+//da requisição em formato JSON, incluindo nome, e-mail, telefone e senha. A API processou os 
+//dados, inseriu o registro no banco de dados e retornou HTTP 201 Created, junto com os dados 
+//do tutor criado e seu identificador. Também observei que a senha não é retornada na resposta,
+//evitando exposição de informações sensíveis.
+
 ### 2.6 Teste de erro: Validação ao criar tutor (nome curto, e-mail inválido, senha curta) -> 422
 POST {{baseUrl}}/tutores
 Content-Type: application/json
@@ -106,6 +116,12 @@ Authorization: Bearer {{token}}
   "email_usuario": "email_sem_arroba",
   "senha": "12"
 }
+
+//No teste 2.6, eu realizei uma tentativa de cadastro de tutor com dados inválidos, para verificar 
+//se a API possui validação de entrada. Enviei um e-mail em formato incorreto e uma senha com menos 
+//de seis caracteres. A API identificou esses problemas e retornou o status HTTP 422, informando 
+//que os dados não poderiam ser processados. Esse resultado demonstra que a validação está funcionando 
+//e que a API impede o cadastro quando os dados não atendem aos requisitos.
 
 ### 2.7 Teste de erro: E-mail duplicado -> 409 Conflict
 POST {{baseUrl}}/tutores
@@ -118,6 +134,12 @@ Authorization: Bearer {{token}}
   "senha": "123456"
 }
 
+//Neste teste, verifiquei se a API impede o cadastro de usuários com e-mails duplicados. Enviei 
+//uma requisição POST utilizando um endereço de e-mail que já estava cadastrado no banco de dados.
+//A API identificou o conflito e retornou o status HTTP 409 Conflict, acompanhado de uma mensagem 
+//informando que já existia um usuário com aquele e-mail. Dessa forma, confirmei que a API possui 
+//uma proteção contra duplicidade de cadastros.
+
 ### 2.8 Atualizar dados do tutor -> 200 OK
 PUT {{baseUrl}}/tutores/2
 Content-Type: application/json
@@ -129,14 +151,27 @@ Authorization: Bearer {{token}}
   "telefone": "61911112222"
 }
 
+//No teste 2.8, utilizei o método PUT para atualizar os dados de um tutor já cadastrado. Enviei 
+//uma requisição para o ID 2, alterando o nome e o telefone. A API retornou o status HTTP 200 OK 
+//e os dados atualizados em formato JSON, confirmando que a operação foi realizada com sucesso.
+
 ### 2.9 Teste de erro: Deletar tutor que possui pets vinculados -> 409 Conflict
 DELETE {{baseUrl}}/tutores/2
 Authorization: Bearer {{token}}
+
+//No teste 2.9, verifiquei a regra de negócio que impede a exclusão de um tutor que possui animais cadastrados. Enviei uma requisição DELETE para o tutor de ID 2, que possui pets vinculados. A API 
+//identificou essa relação e bloqueou a exclusão, retornando o status HTTP 409 Conflict e uma 
+//mensagem explicando o motivo. Esse teste confirma que o sistema protege os relacionamentos entre 
+//tutores e pets, evitando inconsistências no banco de dados.
 
 ### 2.10 Deletar tutor sem pets vinculados (use o ID criado no item 2.5, ex: 7) -> 200 OK
 DELETE {{baseUrl}}/tutores/7
 Authorization: Bearer {{token}}
 
+//No teste 2.10, verifiquei se a API permite a exclusão de um tutor que não possui animais vinculados. 
+//Utilizei o método DELETE para excluir o tutor de ID 7, criado anteriormente no teste de cadastro. 
+//A API retornou o status HTTP 200 OK e uma mensagem confirmando a remoção. Esse resultado demonstra 
+//que a regra de negócio permite a exclusão quando não existem dependências relacionadas ao tutor.
 
 ### ============================================================================
 ### 3. CRUD DE PETS (5 ROTAS + FILTRO)
@@ -146,17 +181,38 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/pets
 Authorization: Bearer {{token}}
 
+//No teste 3.1, utilizei o método GET para listar todos os pets cadastrados na API. O retorno foi 200 
+//OK, contendo os dez registros. Além das informações dos animais, a API também retornou os dados dos 
+/tutores relacionados. Isso demonstra que o relacionamento entre as tabelas está funcionando e que a 
+//consulta consegue combinar dados de pets e tutores, provavelmente utilizando uma junção SQL, como 
+//JOIN.
+
 ### 3.2 Listar pets filtrando por espécie -> 200 OK
 GET {{baseUrl}}/pets?especie=gato
 Authorization: Bearer {{token}}
+
+//No teste 3.2, verifiquei o funcionamento do filtro por espécie. Utilizei uma requisição GET com o
+//parâmetro de consulta especie=gato. A API retornou o status 200 OK e apenas três registros, 
+//correspondentes aos gatos Mel, Luna e Belinha. Com isso, confirmei que o filtro está funcionando
+//e que a API consegue retornar dados específicos sem precisar listar todos os animais cadastrados.
 
 ### 3.3 Buscar pet por ID -> 200 OK
 GET {{baseUrl}}/pets/1
 Authorization: Bearer {{token}}
 
+//No teste 3.3, utilizei o método GET para consultar um pet específico pelo seu identificador. 
+//Solicitei o animal de ID 1, e a API retornou os dados do Rex, incluindo nome, espécie, raça, 
+//peso e informações do tutor relacionado. O retorno HTTP 200 OK confirma que o registro foi 
+//encontrado e recuperado corretamente.
+
 ### 3.4 Teste de erro: Pet inexistente -> 404 Not Found
 GET {{baseUrl}}/pets/999
 Authorization: Bearer {{token}}
+
+//No teste 3.4, realizei uma consulta utilizando o método GET para buscar um pet com identificador 
+//999, que não existe no banco de dados. A API retornou o status HTTP 404 Not Found e uma mensagem 
+//informando que o pet não foi encontrado. Esse teste verifica o tratamento de registros inexistentes,
+//garantindo que a API retorne uma resposta adequada quando o recurso solicitado não existe.
 
 ### 3.5 Cadastrar novo pet -> 201 Created
 POST {{baseUrl}}/pets
@@ -185,6 +241,13 @@ Authorization: Bearer {{token}}
   "usuario_id": 2
 }
 
+//No teste 3.6, realizei uma tentativa de cadastro de pet com dados inválidos, incluindo nome 
+//vazio, data de nascimento futura e peso negativo. A API retornou 422 Unprocessable Entity e uma 
+//lista de mensagens indicando os campos que não passaram na validação. Isso demonstra que o sistema 
+// os dados de entrada antes de realizar o cadastro e impede o armazenamento de informações 
+//inválidas.
+
+
 ### 3.7 Teste de erro: Pet duplicado para o mesmo tutor -> 409 Conflict
 POST {{baseUrl}}/pets
 Content-Type: application/json
@@ -198,6 +261,12 @@ Authorization: Bearer {{token}}
   "peso_kg": 25.5,
   "usuario_id": 2
 }
+
+//No teste 3.7, verifiquei se a API impede o cadastro duplicado de pets para um mesmo tutor. 
+//Enviei uma requisição POST utilizando um nome e uma espécie que já estavam cadastrados para 
+//aquele tutor. A API identificou a duplicidade e retornou o status HTTP 409 Conflict, acompanhado 
+//de uma mensagem explicativa. Com isso, confirmei que a regra de negócio responsável por evitar 
+//duplicidade de animais está funcionando.
 
 ### 3.8 Atualizar dados do pet -> 200 OK
 PUT {{baseUrl}}/pets/1
@@ -213,9 +282,19 @@ Authorization: Bearer {{token}}
   "usuario_id": 2
 }
 
+//No teste 3.8, utilizei o método PUT para atualizar os dados de um pet existente. Realizei 
+//alterações no nome e no peso do animal de ID 1, que anteriormente se chamava Rex e passou a 
+//se chamar Rex Senior, com peso de 26,80 kg. A API retornou 200 OK e os dados atualizados, 
+//confirmando que a operação de atualização foi executada corretamente.
+
 ### 3.9 Remover pet -> 200 OK
 DELETE {{baseUrl}}/pets/10
 Authorization: Bearer {{token}}
+
+//No teste 3.9, utilizei o método DELETE para remover um pet específico do sistema, identificado 
+//pelo ID 10. A API executou a exclusão e retornou o status HTTP 200 OK, acompanhado de uma 
+//mensagem de confirmação. Esse teste verifica se a operação de remoção de um recurso está 
+//funcionando corretamente.
 
 
 ### ============================================================================
@@ -225,3 +304,11 @@ Authorization: Bearer {{token}}
 ### 4.1 Encerrar sessão (invalida o token atual) -> 200 OK
 POST {{baseUrl}}/logout
 Authorization: Bearer {{token}}
+
+//Realizei testes manuais na API PetCare utilizando requisições HTTP no VS Code, através da 
+//extensão REST Client. Testei a autenticação, validação de credenciais, autorização por token, 
+//operações CRUD de tutores e pets, filtros, validações de entrada, conflitos de dados e exclusões.
+
+//Os resultados foram comparados com os códigos HTTP esperados e as respostas JSON da API. 
+//Identifiquei uma divergência no código de status de criação de pet e uma validação de espécie 
+//que precisa ser revisada. Os demais comportamentos testados apresentaram os resultados esperados.
