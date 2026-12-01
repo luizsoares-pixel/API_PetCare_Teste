@@ -1,9 +1,12 @@
-@baseUrl = http://localhost:8000
-@token = f3a660aeefd15419a13941d19438d4f593d5804a0483cebcbb7863ce10395a0b
+@baseUrl = http://localhost/petcare-api/index.php
+@token = b2b27f25683819d3e32db940e1bf4c1e360c6a4054d72048f8fe70f1714a710b
 
 ### ============================================================================
 ### 1. AUTENTICAÇÃO E SEGURANÇA
 ### ============================================================================
+
+//ATENÇÃO O TOKEN PODE EXPIRAR COM O TEMPO, NESSE CASO DEVE SER INICIALIZADO O LOGIN OU TETSTE 
+//1.1 PELO SEND REQUEST
 
 ### 1.1 Login (Admin / Professor) -> 200 OK
 POST {{baseUrl}}/login
@@ -14,6 +17,11 @@ Content-Type: application/json
   "senha": "123456"
 }
 
+//Neste teste de autenticação positiva, envio uma senha e um email correto para verificar se a 
+//API permite o acesso. O sistema retorna o status 200 OK e uma mensagem de Login realizado com
+//sucesso, uma mensagem de token e uma mensagem de expira_em. Assim, confirmo que a autenticação 
+//aceitou o login                   
+
 ### 1.2 Teste de erro: Login com senha errada -> 401 Unauthorized
 POST {{baseUrl}}/login
 Content-Type: application/json
@@ -23,13 +31,24 @@ Content-Type: application/json
   "senha": "senha_errada"
 }
 
+//Neste teste de autenticação negativa, envio uma senha incorreta para verificar se a 
+//API impede o acesso. O sistema retorna o status 401 Unauthorized e uma mensagem de 
+//credenciais inválidas. Assim, confirmo que a autenticação não aceita senhas incorretas
+
 ### 1.3 Teste de erro: Requisição sem token -> 401 Unauthorized
 GET {{baseUrl}}/pets
+
+//Neste teste, envio um token inválido no cabeçalho Authorization. O objetivo é verificar se
+//a API valida a autenticidade do token, e não apenas sua presença. O resultado esperado é 
+//401 Unauthorized.
 
 ### 1.4 Teste de erro: Requisição com token inválido -> 401 Unauthorized
 GET {{baseUrl}}/pets
 Authorization: Bearer token_falso_invalido_123
 
+//Neste teste envio um token propositalmente inválido no cabeçalho Authorization. A API 
+//identifica que o token não corresponde a uma credencial válida e retorna 401 Unauthorized, 
+//impedindo o acesso aos dados protegidos
 
 ### ============================================================================
 ### 2. CRUD DE TUTORES (6 ROTAS)
@@ -39,13 +58,27 @@ Authorization: Bearer token_falso_invalido_123
 GET {{baseUrl}}/tutores
 Authorization: Bearer {{token}}
 
+//Neste teste, utilizei o método GET na rota /tutores para consultar todos os tutores 
+//cadastrados. Como a rota é protegida, enviei o token de autenticação no cabeçalho 
+//Authorization utilizando Bearer. A API validou o token, consultou os dados no banco MySQL 
+//e retornou a lista de tutores em formato JSON com status HTTP 200, indicando sucesso.
+
 ### 2.2 Buscar tutor por ID -> 200 OK
 GET {{baseUrl}}/tutores/2
 Authorization: Bearer {{token}}
 
+//A API identifica o ID diretamente na URL. O sistema captura esse identificador, consulta
+//o banco de dados e retorna os dados correspondentes àquele tutor, caso ele exista.
+
 ### 2.3 Teste de erro: Tutor inexistente -> 404 Not Found
 GET {{baseUrl}}/tutores/999
 Authorization: Bearer {{token}}
+
+//No teste 2.3, realizei uma busca por um tutor utilizando um ID inexistente, o 999. 
+//O objetivo foi validar o tratamento de exceções de negócio da API. Como o registro 
+//não foi encontrado no banco, a API retornou o status HTTP 404 Not Found e uma mensagem 
+//em JSON informando que o tutor não foi encontrado. Assim, confirmei que o sistema 
+//trata corretamente buscas por recursos inexistentes.
 
 ### 2.4 Listar todos os pets de um tutor específico -> 200 OK
 GET {{baseUrl}}/tutores/2/pets

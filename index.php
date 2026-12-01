@@ -7,15 +7,26 @@ require_once __DIR__ . '/controllers/TutorController.php';
 require_once __DIR__ . '/controllers/PetController.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+$requestPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$scriptName = $_SERVER['SCRIPT_NAME'];
+
+// Remove o caminho do index.php para identificar a rota corretamente
+$path = str_replace($scriptName, '', $requestPath);
+
+// Se a rota ficar vazia, considera a raiz
+if ($path === '') {
+    $path = '/';
+}
 
 try {
     $pdo = getConnection();
 
     // Rota pública
-    if ($method === 'POST' && $path === '/login') {
-        AuthController::login($pdo);
-    }
+if ($method === 'POST' && $path === '/login') {
+    AuthController::login($pdo);
+    exit;
+}
 
     // Rotas protegidas por token
     $sessao = autenticar($pdo);
